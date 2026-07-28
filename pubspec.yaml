@@ -1,0 +1,42 @@
+name: sunfound
+description: "SunFound - A Digital Lost & Found Management Platform for Sunway University (CSC2074 Final Project)."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.11.5
+
+dependencies:
+  flutter:
+    sdk: flutter
+  supabase_flutter: ^2.9.0
+  # State management (ChangeNotifier-based providers).
+  provider: ^6.1.2
+  # Persisting the logged-in user's ID across restarts.
+  shared_preferences: ^2.2.3
+  # Capturing item photos from camera or gallery.
+  image_picker: ^1.1.2
+  # SHA-256 hashing of passwords.
+  crypto: ^3.0.3
+  # Date formatting on cards and the detail screen.
+  intl: ^0.20.2
+  # Poppins typeface used across the UI (team Figma design).
+  google_fonts: ^8.2.0
+  # On-screen device frame + selector for previewing the app in a browser.
+  device_preview: ^1.2.0
+  cupertino_icons: ^1.0.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  # Static analysis ruleset enforced for the whole project.
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/
+    - assets/samples/
