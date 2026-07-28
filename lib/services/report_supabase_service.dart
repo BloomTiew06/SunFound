@@ -6,9 +6,8 @@ import '../models/claim_question.dart';
 class ReportSupabaseService {
   final SupabaseClient supabase;
 
-  ReportSupabaseService({
-    SupabaseClient? client,
-  }) : supabase = client ?? Supabase.instance.client;
+  ReportSupabaseService({SupabaseClient? client})
+    : supabase = client ?? Supabase.instance.client;
 
   Future<List<ItemReport>> fetchAll() async {
     final data = await supabase
@@ -47,7 +46,10 @@ class ReportSupabaseService {
   }
 
   Future<void> update(ItemReport report) async {
-    await supabase.from('reports').update(report.toSupabase()).eq('id', report.id!);
+    await supabase
+        .from('reports')
+        .update(report.toSupabase())
+        .eq('id', report.id!);
   }
 
   Future<void> delete(int reportId, int userId) async {
@@ -75,14 +77,20 @@ class ReportSupabaseService {
     int reportId,
     List<ClaimQuestion> questions,
   ) async {
-    // Remove existing questions
     await supabase.from('claim_questions').delete().eq('reportId', reportId);
 
-    // Insert new questions
-    if (questions.isNotEmpty) {
-      await supabase
-          .from('claim_questions')
-          .insert(questions.map((q) => q.toMap()).toList());
-    }
+    if (questions.isEmpty) return;
+
+    final rows = [
+      for (final q in questions)
+        {
+          'reportId': reportId,
+          'question': q.question,
+          'options': q.options,
+          'correctIndex': q.correctIndex,
+        },
+    ];
+
+    await supabase.from('claim_questions').insert(rows);
   }
 }

@@ -5,7 +5,7 @@
 /// [optionsSeparator]; [correctIndex] points into [options].
 class ClaimQuestion {
   /// Separator used to pack the four options into one TEXT column.
-  static const String optionsSeparator = '\u001f'; // ASCII unit separator
+  //static const String optionsSeparator = '\u001f'; // ASCII unit separator
 
   /// SQLite row id; null until inserted.
   final int? id;
@@ -24,22 +24,28 @@ class ClaimQuestion {
     required this.correctIndex,
   });
 
-  Map<String, dynamic> toMap({bool includeId = false}) => {
-    if (includeId) 'id': id,
-    'id': id,
-    'reportId': reportId,
-    'question': question,
-    'options': options.join(optionsSeparator),
-    'correctIndex': correctIndex,
-  };
+  Map<String, dynamic> toMap({bool includeId = false}) {
+    return {
+      if (includeId && id != null) 'id': id,
+      'reportId': reportId,
+      'question': question,
+      'options': options,
+      'correctIndex': correctIndex,
+    };
+  }
 
-  factory ClaimQuestion.fromMap(Map<String, dynamic> map) => ClaimQuestion(
-    id: map['id'] as int?,
-    reportId: map['reportId'] as int,
-    question: map['question'] as String,
-    options: (map['options'] as String).split(optionsSeparator),
-    correctIndex: map['correctIndex'] as int,
-  );
+  factory ClaimQuestion.fromMap(Map<String, dynamic> map) {
+    return ClaimQuestion(
+      id: map['id'] as int?,
+      reportId: map['reportId'] as int,
+      question: map['question'] as String,
+
+      // jsonb comes back as List<dynamic>
+      options: List<String>.from(map['options']),
+
+      correctIndex: map['correctIndex'] as int,
+    );
+  }
 
   /// The correct answer text.
   String get correctAnswer => options[correctIndex];

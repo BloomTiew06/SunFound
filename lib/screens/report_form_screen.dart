@@ -27,13 +27,11 @@ class _PickedPhoto {
   final String? existingPath;
   final XFile? file;
 
-  const _PickedPhoto.existing(String path)
-      : existingPath = path,
-        file = null;
+  const _PickedPhoto.existing(String path) : existingPath = path, file = null;
 
   const _PickedPhoto.picked(XFile pickedFile)
-      : existingPath = null,
-        file = pickedFile;
+    : existingPath = null,
+      file = pickedFile;
 
   bool get isNew => file != null;
 }
@@ -306,12 +304,22 @@ class _ReportFormScreenState extends State<ReportFormScreen> {
         await _showSubmittedDialog();
         widget.onSaved?.call();
       }
-    } catch (e) {
+    } catch (e, stack) {
+      debugPrint('SAVE ERROR: $e');
+      debugPrint('$stack');
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Error: $e')));
+    }
+    /*catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Something went wrong while saving')),
       );
-    } finally {
+    }*/
+    finally {
       if (mounted) setState(() => _saving = false);
     }
   }

@@ -106,7 +106,7 @@ class ReportService {
         {
           'reportId': reportId,
           'question': q.question,
-          'options': q.options.join(ClaimQuestion.optionsSeparator),
+          'options': q.options,
           'correctIndex': q.correctIndex,
         },
     ];
@@ -124,7 +124,7 @@ class ReportService {
         id: row['id'] as int?,
         reportId: row['reportId'] as int,
         question: row['question'] as String,
-        options: (row['options'] as String).split(ClaimQuestion.optionsSeparator),
+        options: List<String>.from(row['options']),
         correctIndex: row['correctIndex'] as int,
       );
     }).toList();

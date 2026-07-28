@@ -31,7 +31,8 @@ Future<void> main() async {
 
   await Supabase.initialize(
     url: 'https://siiccnwzoevuchvijibr.supabase.co',
-    anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNpaWNjbnd6b2V2dWNodmlqaWJyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ1Mzg5NzcsImV4cCI6MjEwMDExNDk3N30.W_P2kI_I5xyTy8USpKKZ53MgcQPOZ6GAWPTxUG0RR0k',
+    anonKey:
+        'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNpaWNjbnd6b2V2dWNodmlqaWJyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ1Mzg5NzcsImV4cCI6MjEwMDExNDk3N30.W_P2kI_I5xyTy8USpKKZ53MgcQPOZ6GAWPTxUG0RR0k',
   );
 
   // On the web there is no native SQLite; use the WebAssembly-backed
@@ -276,12 +277,22 @@ abstract final class AppRouter {
       case '/home':
         return _page(const HomeFeedScreen(), settings);
       case '/item-detail':
-        final report = settings.arguments as ItemReport;
+        //final report = settings.arguments as ItemReport;
+        /*return _page(ItemDetailScreen(report: report), settings);*/
+        final report = settings.arguments;
+        if (report is! ItemReport) {
+          return _page(const HomeFeedScreen(), settings);
+        }
         return _page(ItemDetailScreen(report: report), settings);
       case '/report':
         return _page(const ReportFormScreen(), settings);
       case '/edit-report':
-        final report = settings.arguments as ItemReport;
+        //final report = settings.arguments as ItemReport;
+        //return _page(ReportFormScreen(existing: report), settings);
+        final report = settings.arguments;
+        if (report is! ItemReport) {
+          return _page(const HomeFeedScreen(), settings);
+        }
         return _page(ReportFormScreen(existing: report), settings);
       case '/my-reports':
         return _page(const MyReportsScreen(), settings);
@@ -300,19 +311,15 @@ abstract final class AppRouter {
 
   static MaterialPageRoute<void> _page(Widget screen, RouteSettings settings) =>
       MaterialPageRoute(builder: (_) => screen, settings: settings);
-  
-  
-
 }
-
 
 class MyCustomScrollBehavior extends MaterialScrollBehavior {
   @override
   Set<PointerDeviceKind> get dragDevices => {
-        PointerDeviceKind.touch,
-        PointerDeviceKind.mouse,
-        PointerDeviceKind.trackpad,
-        PointerDeviceKind.stylus,
-        PointerDeviceKind.unknown,
-      };
+    PointerDeviceKind.touch,
+    PointerDeviceKind.mouse,
+    PointerDeviceKind.trackpad,
+    PointerDeviceKind.stylus,
+    PointerDeviceKind.unknown,
+  };
 }
