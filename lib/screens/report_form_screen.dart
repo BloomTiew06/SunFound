@@ -228,6 +228,15 @@ class _ReportFormScreenState extends State<ReportFormScreen> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
+    // Require an image when submitting a Found Item report
+    if (_status == ReportStatus.found && _images.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please upload at least one image for a found item.'),
+        ),
+      );
+      return;
+    }
     final user = context.read<AuthProvider>().user!;
     final reports = context.read<ReportProvider>();
     setState(() => _saving = true);

@@ -34,8 +34,8 @@ abstract final class AppColors {
   static const Color pendingText = Color(0xFFC77E1F);
   static const Color availableSoft = Color(0xFFDBEDF7);
   static const Color availableText = Color(0xFF20698A);
-  static const Color claimedFill = Color(0xFFC9CDD3);
-  static const Color claimedText = Color(0xFF3F454D);
+  static const Color claimedFill = Color(0xFF90EE90);
+  static const Color claimedText = Color(0xFF006400);
 
   static const Color textDark = Color(0xFF111827);
   static const Color textGrey = Color(0xFF6F7789);
