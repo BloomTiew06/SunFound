@@ -183,7 +183,6 @@ class SunFoundApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       scrollBehavior: MyCustomScrollBehavior(),
-      home: const HomeFeedScreen(),
       title: 'SunFound',
       debugShowCheckedModeBanner: false,
       theme: _buildTheme(),
