@@ -33,6 +33,9 @@ dev_dependencies:
 
   # Static analysis ruleset enforced for the whole project.
   flutter_lints: ^6.0.0
+  # Fakes the HTTP layer under SupabaseClient so service-layer tests can
+  # exercise real query building/response parsing without a live backend.
+  http: ^1.6.0
 
 flutter:
   uses-material-design: true
