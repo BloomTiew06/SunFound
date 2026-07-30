@@ -21,7 +21,7 @@ repeated visits to the campus security office.
 | 7 | Profile | Account details and live activity statistics; logout |
 | 8 | Claim Verification MCQ | Finder attaches up to 3 ownership questions; contact e-mail revealed only after a claimant answers all of them correctly |
 | 9 | Admin dashboard | Campus-wide stats — totals, recovery rate, top categories/locations, monthly reports chart |
-| 10 | Admin moderation | Admins can view and delete any report, any user, any status |
+| 10 | Admin moderation | Admins can view and delete any report |
 
 ## Tech stack
 
