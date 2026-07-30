@@ -1,84 +1,138 @@
-// import 'package:flutter_test/flutter_test.dart';
-// import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-// import 'package:sunfound/models/item_report.dart';
-// import 'package:sunfound/services/auth_service.dart';
-// import 'package:sunfound/services/database_helper.dart';
-// import 'package:sunfound/services/report_image_service.dart';
-// import 'package:sunfound/services/report_service.dart';
+import 'dart:convert';
 
-// /// Covers the multi-image gallery: extra photos are stored in order, the
-// /// cover photo leads the gallery, and the five-image cap is enforced.
-// void main() {
-//   const auth = AuthService();
-//   const reports = ReportService();
-//   const images = ReportImageService();
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:sunfound/services/report_image_service.dart';
 
-//   setUpAll(() {
-//     sqfliteFfiInit();
-//     databaseFactory = databaseFactoryFfi;
-//     DatabaseHelper.seedOnFirstRun = false;
-//     DatabaseHelper.testDatabasePath = inMemoryDatabasePath;
-//   });
+/// Exercises [ReportImageService] against a faked Postgrest REST API: a
+/// [MockClient] stands in for the network, so these tests verify the real
+/// query-building and response-parsing logic without touching Supabase.
+///
+/// Covers the multi-image gallery: extra photos are stored in order, the
+/// cover photo leads the gallery, and the five-image cap (one cover plus
+/// four extras) is enforced.
+void main() {
+  http.Response jsonResponse(
+    Object? body,
+    int status,
+    http.Request request,
+  ) => http.Response(
+    jsonEncode(body),
+    status,
+    headers: const {'content-type': 'application/json'},
+    request: request,
+  );
 
-//   setUp(() => DatabaseHelper.instance.close());
+  ReportImageService serviceWith(
+    Future<http.Response> Function(http.Request request) handler,
+  ) => ReportImageService(
+    client: SupabaseClient(
+      'https://example.supabase.co',
+      'test-key',
+      httpClient: MockClient(handler),
+    ),
+  );
 
-//   tearDownAll(() => DatabaseHelper.instance.close());
+  group('replaceAll', () {
+    test('caps the extras at four (five photos in total with the cover)', () async {
+      List<dynamic>? insertedRows;
+      final service = serviceWith((request) async {
+        if (request.method == 'POST') {
+          insertedRows = jsonDecode(request.body) as List<dynamic>;
+        }
+        return http.Response('', 204, request: request);
+      });
 
-//   Future<ItemReport> makeReport() async {
-//     await auth.register(
-//       fullName: 'Image Tester',
-//       studentId: '21011111',
-//       email: 'img@sunway.edu.my',
-//       password: 'secret123',
-//     );
-//     final user = await auth.login('img@sunway.edu.my', 'secret123');
-//     final now = DateTime.now();
-//     return reports.insert(
-//       ItemReport(
-//         userId: user!.id!,
-//         title: 'Backpack',
-//         description: 'Grey backpack with a laptop sleeve',
-//         category: 'Bags',
-//         status: ReportStatus.found,
-//         itemDate: now,
-//         location: 'Library',
-//         imagePath: 'cover.png',
-//         createdAt: now,
-//         updatedAt: now,
-//       ),
-//     );
-//   }
+      await service.replaceAll(1, [
+        'a.png',
+        'b.png',
+        'c.png',
+        'd.png',
+        'e.png',
+        'f.png',
+      ]);
 
-//   test('extra images are stored and returned in order', () async {
-//     final report = await makeReport();
-//     await images.replaceAll(report.id!, ['b.png', 'c.png']);
-//     expect(await images.pathsFor(report.id!), ['b.png', 'c.png']);
-//   });
+      expect(insertedRows, hasLength(ReportImageService.maxExtraImages));
+      expect(
+        insertedRows!.map((row) => row['path']),
+        ['a.png', 'b.png', 'c.png', 'd.png'],
+      );
+    });
 
-//   test('gallery puts the cover photo first', () async {
-//     final report = await makeReport();
-//     await images.replaceAll(report.id!, ['b.png', 'c.png']);
-//     final gallery = await images.galleryFor(report.id!, report.imagePath);
-//     expect(gallery, ['cover.png', 'b.png', 'c.png']);
-//   });
+    test('deletes the existing set before inserting the new one', () async {
+      final methods = <String>[];
+      final service = serviceWith((request) async {
+        methods.add(request.method);
+        return http.Response('', 204, request: request);
+      });
 
-//   test('replaceAll caps the extras at four (five photos in total)', () async {
-//     final report = await makeReport();
-//     await images.replaceAll(report.id!, [
-//       'a.png',
-//       'b.png',
-//       'c.png',
-//       'd.png',
-//       'e.png',
-//       'f.png',
-//     ]);
-//     expect(await images.pathsFor(report.id!), hasLength(4));
-//   });
+      await service.replaceAll(1, ['b.png', 'c.png']);
 
-//   test('deleting a report cascades to its images', () async {
-//     final report = await makeReport();
-//     await images.replaceAll(report.id!, ['b.png']);
-//     await reports.delete(report.id!, report.userId);
-//     expect(await images.pathsFor(report.id!), isEmpty);
-//   });
-// }
+      expect(methods, ['DELETE', 'POST']);
+    });
+
+    test('an empty list only deletes, no insert', () async {
+      final methods = <String>[];
+      final service = serviceWith((request) async {
+        methods.add(request.method);
+        return http.Response('', 204, request: request);
+      });
+
+      await service.replaceAll(1, []);
+
+      expect(methods, ['DELETE']);
+    });
+
+    test('stores each path at its list index as the display position', () async {
+      List<dynamic>? insertedRows;
+      final service = serviceWith((request) async {
+        if (request.method == 'POST') {
+          insertedRows = jsonDecode(request.body) as List<dynamic>;
+        }
+        return http.Response('', 204, request: request);
+      });
+
+      await service.replaceAll(1, ['b.png', 'c.png']);
+
+      expect(insertedRows!.map((row) => row['position']), [0, 1]);
+    });
+  });
+
+  test('pathsFor returns extra images in position order', () async {
+    final service = serviceWith(
+      (request) async => jsonResponse([
+        {'path': 'b.png'},
+        {'path': 'c.png'},
+      ], 200, request),
+    );
+
+    expect(await service.pathsFor(1), ['b.png', 'c.png']);
+  });
+
+  group('galleryFor', () {
+    test('puts the cover photo first, ahead of the extras', () async {
+      final service = serviceWith(
+        (request) async => jsonResponse([
+          {'path': 'b.png'},
+          {'path': 'c.png'},
+        ], 200, request),
+      );
+
+      final gallery = await service.galleryFor(1, 'cover.png');
+      expect(gallery, ['cover.png', 'b.png', 'c.png']);
+    });
+
+    test('is just the extras when there is no cover photo', () async {
+      final service = serviceWith(
+        (request) async => jsonResponse([
+          {'path': 'b.png'},
+        ], 200, request),
+      );
+
+      final gallery = await service.galleryFor(1, null);
+      expect(gallery, ['b.png']);
+    });
+  });
+}
