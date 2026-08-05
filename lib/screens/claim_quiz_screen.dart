@@ -3,8 +3,10 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../models/claim.dart';
 import '../models/claim_question.dart';
 import '../models/item_report.dart';
+import '../providers/auth_provider.dart';
 import '../providers/report_provider.dart';
 import '../theme/app_colors.dart';
 import '../widgets/avatar_button.dart';
@@ -79,6 +81,23 @@ class _ClaimQuizScreenState extends State<ClaimQuizScreen> {
       for (var i = 0; i < questions.length; i++)
         _answers[i] == questions[i].correctAnswer,
     ].every((correct) => correct);
+
+    // Persist the attempt to the `claims` table.
+    final currentUser = context.read<AuthProvider>().user;
+    if (currentUser != null) {
+      final claim = Claim(
+        reportId: widget.report.id!,
+        claimantId: currentUser.id!,
+        answers: List<String>.from(
+          _answers.map((a) => a ?? ''),
+        ),
+        status: allCorrect ? 'passed' : 'failed',
+        createdAt: DateTime.now(),
+      );
+      // Fire-and-forget; don't block the UI.
+      context.read<ReportProvider>().submitClaim(claim);
+    }
+
     setState(() => _stage = allCorrect ? _QuizStage.passed : _QuizStage.failed);
   }
 

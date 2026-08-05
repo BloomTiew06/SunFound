@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../models/claim.dart';
 import '../models/item_report.dart';
 import '../models/claim_question.dart';
 
@@ -92,5 +93,26 @@ class ReportSupabaseService {
     ];
 
     await supabase.from('claim_questions').insert(rows);
+  }
+
+  /// Inserts a new claim attempt into the `claims` table.
+  Future<void> submitClaim(Claim claim) async {
+    await supabase.from('claims').insert(claim.toInsertMap());
+  }
+
+  /// Fetches all claims for [reportId], joining the claimant's name.
+  Future<List<Claim>> fetchClaims(int reportId) async {
+    final data = await supabase
+        .from('claims')
+        .select('''
+          *,
+          users!claimantId(
+            fullName
+          )
+        ''')
+        .eq('reportId', reportId)
+        .order('createdAt', ascending: false);
+
+    return (data as List).map((e) => Claim.fromMap(e)).toList();
   }
 }

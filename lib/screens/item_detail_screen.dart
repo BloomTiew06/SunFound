@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
+import '../models/claim.dart';
 import '../models/item_report.dart';
 import '../providers/auth_provider.dart';
 import '../providers/report_provider.dart';
@@ -27,6 +28,8 @@ class ItemDetailScreen extends StatefulWidget {
 class _ItemDetailScreenState extends State<ItemDetailScreen> {
   /// Cover photo plus any extra gallery photos.
   List<String> _gallery = const [];
+  List<Claim>? _claims;
+  bool _claimsLoading = false;
 
   ItemReport get report => widget.report;
 
@@ -43,6 +46,22 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
     );
     if (!mounted) return;
     setState(() => _gallery = paths);
+  }
+
+  Future<void> _loadClaims() async {
+    if (_claimsLoading) return;
+    setState(() => _claimsLoading = true);
+    try {
+      final claims = await context.read<ReportProvider>().claimsFor(report.id!);
+      if (!mounted) return;
+      setState(() {
+        _claims = claims;
+        _claimsLoading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _claimsLoading = false);
+    }
   }
 
   void _openGallery(int index) {
@@ -62,6 +81,8 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
   Widget build(BuildContext context) {
     final currentUser = context.watch<AuthProvider>().user;
     final isOwner = currentUser?.id == report.userId;
+    final isAdmin = currentUser?.isAdmin ?? false;
+    final canSeeClaims = isOwner || isAdmin;
     final isFound = report.status == ReportStatus.found;
     final authorLabel = isFound
         ? 'Found By ${report.reporterName ?? "Unknown"}'
@@ -190,6 +211,15 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                       color: AppColors.textGrey,
                     ),
                   ),
+                  // Claims section — visible to owner and admins only.
+                  if (canSeeClaims) ...[
+                    const SizedBox(height: 24),
+                    _ClaimsSection(
+                      claims: _claims,
+                      isLoading: _claimsLoading,
+                      onLoad: _loadClaims,
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -264,6 +294,127 @@ class _CtaButton extends StatelessWidget {
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext),
             child: const Text('Done'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Collapsible claims section shown only to the report owner / admins.
+///
+/// On first display it shows a "View Claim Attempts" button; tapping it fires
+/// [onLoad] which fills [claims] from Supabase.
+class _ClaimsSection extends StatelessWidget {
+  final List<Claim>? claims;
+  final bool isLoading;
+  final VoidCallback onLoad;
+
+  const _ClaimsSection({
+    required this.claims,
+    required this.isLoading,
+    required this.onLoad,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const Text(
+              'Claim Attempts',
+              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+            ),
+            const Spacer(),
+            if (claims == null && !isLoading)
+              TextButton(onPressed: onLoad, child: const Text('Load'))
+            else if (isLoading)
+              const SizedBox(
+                width: 16,
+                height: 16,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            else
+              IconButton(
+                icon: const Icon(Icons.refresh, size: 18),
+                onPressed: onLoad,
+                tooltip: 'Refresh',
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(),
+              ),
+          ],
+        ),
+        if (claims != null) ...[
+          if (claims!.isEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 8),
+              child: Text(
+                'No claim attempts yet.',
+                style: TextStyle(color: AppColors.textGrey, fontSize: 13),
+              ),
+            )
+          else
+            for (final claim in claims!)
+              _ClaimRow(claim: claim),
+        ],
+      ],
+    );
+  }
+}
+
+class _ClaimRow extends StatelessWidget {
+  final Claim claim;
+  const _ClaimRow({required this.claim});
+
+  @override
+  Widget build(BuildContext context) {
+    final passed = claim.passed;
+    final color = passed ? AppColors.success : AppColors.danger;
+    final label = passed ? 'PASS' : 'FAIL';
+    final dt = DateFormat('d MMM yyyy, HH:mm').format(claim.createdAt.toLocal());
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  claim.claimantName ?? 'User #${claim.claimantId}',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 13.5,
+                  ),
+                ),
+                Text(
+                  dt,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textGrey,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: color.withValues(alpha: 0.4)),
+            ),
+            child: Text(
+              label,
+              style: TextStyle(
+                color: color,
+                fontWeight: FontWeight.w700,
+                fontSize: 12,
+              ),
+            ),
           ),
         ],
       ),

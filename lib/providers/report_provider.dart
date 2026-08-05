@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../models/claim.dart';
 import '../models/claim_question.dart';
 import '../models/item_report.dart';
 import '../services/image_storage_service.dart';
@@ -138,6 +139,12 @@ class ReportProvider extends ChangeNotifier {
   /// Loads the ownership questions attached to a report.
   Future<List<ClaimQuestion>> questionsFor(int reportId) =>
       _service.fetchQuestions(reportId);
+
+  /// Submits a claim attempt to the database.
+  Future<void> submitClaim(Claim claim) => _service.submitClaim(claim);
+
+  /// Fetches all claim attempts for [reportId] (owner/admin use).
+  Future<List<Claim>> claimsFor(int reportId) => _service.fetchClaims(reportId);
 
   void setKeyword(String value) {
     _keyword = value;

@@ -8,6 +8,7 @@ import '../../theme/app_colors.dart';
 import '../../widgets/lifecycle_badge.dart';
 import '../../widgets/report_image.dart';
 import '../../widgets/status_badge.dart';
+import '../item_detail_screen.dart';
 
 /// Admin moderation: every report (any lifecycle, any owner) with a delete
 /// action for inappropriate or duplicate content.
@@ -77,64 +78,73 @@ class AdminModerationScreen extends StatelessWidget {
               separatorBuilder: (_, __) => const SizedBox(height: 12),
               itemBuilder: (context, i) {
                 final r = reports[i];
-                return Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: AppColors.cardSoft,
-                    borderRadius: BorderRadius.circular(16),
+                return InkWell(
+                  borderRadius: BorderRadius.circular(16),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => ItemDetailScreen(report: r),
+                    ),
                   ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(12),
-                        child: SizedBox(
-                          width: 56,
-                          height: 56,
-                          child: ReportImage(path: r.imagePath, iconSize: 22),
+                  child: Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: AppColors.cardSoft,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: SizedBox(
+                            width: 56,
+                            height: 56,
+                            child: ReportImage(path: r.imagePath, iconSize: 22),
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              r.title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w700,
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                r.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
-                            ),
-                            Text(
-                              'by ${r.reporterName ?? "unknown"} · '
-                              '${DateFormat('d MMM').format(r.createdAt)}',
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: AppColors.textGrey,
+                              Text(
+                                'by ${r.reporterName ?? "unknown"} · '
+                                '${DateFormat('d MMM').format(r.createdAt)}',
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: AppColors.textGrey,
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 6),
-                            Wrap(
-                              spacing: 6,
-                              runSpacing: 6,
-                              children: [
-                                StatusBadge(status: r.status),
-                                LifecycleBadge(lifecycle: r.lifecycle),
-                              ],
-                            ),
-                          ],
+                              const SizedBox(height: 6),
+                              Wrap(
+                                spacing: 6,
+                                runSpacing: 6,
+                                children: [
+                                  StatusBadge(status: r.status),
+                                  LifecycleBadge(lifecycle: r.lifecycle),
+                                ],
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                      IconButton(
-                        icon: const Icon(
-                          Icons.delete_outline,
-                          color: AppColors.danger,
+                        IconButton(
+                          icon: const Icon(
+                            Icons.delete_outline,
+                            color: AppColors.danger,
+                          ),
+                          onPressed: () => _confirmDelete(context, r),
                         ),
-                        onPressed: () => _confirmDelete(context, r),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 );
               },
