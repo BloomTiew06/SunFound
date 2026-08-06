@@ -185,10 +185,11 @@ Two known, pre-existing test results are not bugs to chase:
 
 ## Group
 
-| Member | Main role | Supporting role |
-|--------|-----------|-----------------|
-| *[Member 1]* | Project Manager / Scrum Master | Documentation |
-| *[Member 2]* | UI/UX Designer | Flutter Frontend Developer |
-| *[Member 3]* | Flutter Frontend Developer | Presentation / Demo Lead |
-| *[Member 4]* | Backend / Database Developer | State Management / Architecture |
-| *[Member 5]* | Tester / QA Lead | Documentation Lead |
+| Member | Main role |
+|--------|-----------|
+| *[Tiew Ying Er]* | Leader / Project Manager |
+| *[Chen Jie Hui]* | Frontend Developer |
+| *[Chan Xian Kang]* | Backend / Data Developer |
+| *[Tan Ee Yern]* | Backend / Data Developer |
+| *[Voon Yik Hui]* | QA Engineer |
+| *[Wong Dickson]* | UI/UX Designer |
