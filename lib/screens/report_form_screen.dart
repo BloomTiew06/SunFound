@@ -254,7 +254,6 @@ class _ReportFormScreenState extends State<ReportFormScreen> {
         );
       }
       final imagePath = saved.isEmpty ? null : saved.first;
-      debugPrint('Saved image path: $imagePath');
       final extraImages = saved.skip(1).toList();
 
       final now = DateTime.now();
@@ -313,22 +312,12 @@ class _ReportFormScreenState extends State<ReportFormScreen> {
         await _showSubmittedDialog();
         widget.onSaved?.call();
       }
-    } catch (e, stack) {
-      debugPrint('SAVE ERROR: $e');
-      debugPrint('$stack');
-
+    } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text('Error: $e')));
-    }
-    /*catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Something went wrong while saving')),
-      );
-    }*/
-    finally {
+    } finally {
       if (mounted) setState(() => _saving = false);
     }
   }
@@ -715,8 +704,6 @@ class _PhotoBlock extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          //kIsWeb
-          //? 'Photos are available on the Android app'
           hasImages
               ? '${images.length} of 5 photos — the first is the cover'
               : 'Add up to 5 images for the item '
@@ -725,7 +712,6 @@ class _PhotoBlock extends StatelessWidget {
           style: const TextStyle(color: AppColors.textGrey, fontSize: 13),
         ),
         const SizedBox(height: 10),
-        //if (!kIsWeb)
         FilledButton(
           style: FilledButton.styleFrom(
             minimumSize: const Size(0, 36),

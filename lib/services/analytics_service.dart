@@ -136,7 +136,7 @@ class AnalyticsService {
 
     return rows.map((row) {
       final user = row['users'] as Map<String, dynamic>?;
-      return ItemReport.fromSupabase({
+      return ItemReport.fromMap({
         ...row,
         'reporterName': user?['fullName'] as String?,
         'reporterEmail': user?['email'] as String?,

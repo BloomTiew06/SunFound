@@ -276,8 +276,6 @@ abstract final class AppRouter {
       case '/home':
         return _page(const HomeFeedScreen(), settings);
       case '/item-detail':
-        //final report = settings.arguments as ItemReport;
-        /*return _page(ItemDetailScreen(report: report), settings);*/
         final report = settings.arguments;
         if (report is! ItemReport) {
           return _page(const HomeFeedScreen(), settings);
@@ -286,8 +284,6 @@ abstract final class AppRouter {
       case '/report':
         return _page(const ReportFormScreen(), settings);
       case '/edit-report':
-        //final report = settings.arguments as ItemReport;
-        //return _page(ReportFormScreen(existing: report), settings);
         final report = settings.arguments;
         if (report is! ItemReport) {
           return _page(const HomeFeedScreen(), settings);

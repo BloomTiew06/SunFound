@@ -1,11 +1,10 @@
+import 'dart:async';
 import 'dart:convert';
-import 'dart:async'; // <-- Add this at the top of auth_service.dart
 
 import 'package:crypto/crypto.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/app_user.dart';
-
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Result of a registration attempt.
 enum RegisterResult { success, emailTaken, failure }
@@ -23,9 +22,7 @@ class AuthService {
   final SupabaseClient supabase;
 
   AuthService({SupabaseClient? client})
-    : supabase = client ?? Supabase.instance.client {
-    print('===================AuthService CREATED');
-  }
+    : supabase = client ?? Supabase.instance.client;
 
   String _hash(String password) => hashPassword(password);
 
@@ -59,39 +56,21 @@ class AuthService {
     );
 
     try {
-      final map = user.toMap();
-
-      print("Before insert");
-      print(map);
-
-      final result = await supabase
+      await supabase
           .from('users')
-          .insert(map)
+          .insert(user.toMap())
           .select()
           .timeout(const Duration(seconds: 10));
 
-      print("After insert");
-      print(result);
-
       return RegisterResult.success;
     } on TimeoutException {
-      print("Database request timed out.");
       return RegisterResult.failure;
     } on PostgrestException catch (e) {
-      print("POSTGRES ERROR");
-      print("Code: ${e.code}");
-      print("Message: ${e.message}");
-      print("Details: ${e.details}");
-      print("Hint: ${e.hint}");
-
       if (e.code == '23505') {
         return RegisterResult.emailTaken;
       }
-
       return RegisterResult.failure;
-    } catch (e, stack) {
-      print(e);
-      print(stack);
+    } catch (_) {
       return RegisterResult.failure;
     }
   }
@@ -107,6 +86,5 @@ class AuthService {
     if (row == null) return null;
 
     return AppUser.fromMap(row);
-    //return rows.isEmpty ? null : AppUser.fromMap(rows.first);
   }
 }

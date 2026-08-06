@@ -16,9 +16,7 @@ String _hashPassword(String password) =>
 /// in SharedPreferences so the session survives restarts; profile data is
 /// always re-read from the database, keeping a single source of truth.
 class AuthProvider extends ChangeNotifier {
-  AuthProvider({AuthService? service}) : _service = service ?? AuthService() {
-    debugPrint('========== AuthProvider CREATED');
-  }
+  AuthProvider({AuthService? service}) : _service = service ?? AuthService();
 
   static const String _sessionKey = 'sunfound.userId';
 
@@ -58,52 +56,17 @@ class AuthProvider extends ChangeNotifier {
   }
 
   /// Registers a new account (the user still logs in afterwards).
-  // Future<RegisterResult> register({
-  //   required String fullName,
-  //   required String studentId,
-  //   required String email,
-  //   required String password,
-  // }) => _service.register(
-  //   fullName: fullName,
-  //   studentId: studentId,
-  //   email: email,
-  //   passwordHash: _hashPassword(password),
-  // );
   Future<RegisterResult> register({
     required String fullName,
     required String studentId,
     required String email,
     required String password,
-  }) async {
-    try {
-      debugPrint('AuthProvider.register called');
-
-      final hash = _hashPassword(password);
-
-      debugPrint('Password hashed: $hash');
-      debugPrint('SERVICE TYPE: ${_service.runtimeType}');
-
-      final result = await _service.register(
-        fullName: fullName,
-        studentId: studentId,
-        email: email,
-        passwordHash: hash,
-      );
-
-      debugPrint('AuthProvider result: $result');
-
-      return result;
-    } catch (e, stack) {
-      // debugPrint('==========AUTH PROVIDER ERROR: $e');
-      // debugPrint(stack.toString());
-
-      // return RegisterResult.failure;
-      debugPrint('==========AUTH PROVIDER ERROR: $e');
-      debugPrint('===========STACK: $stack');
-
-      rethrow; // <-- temporarily add this
-    }
-  }
+  }) => _service.register(
+    fullName: fullName,
+    studentId: studentId,
+    email: email,
+    passwordHash: _hashPassword(password),
+  );
 
   /// Clears the session and the persisted user id.
   Future<void> logout() async {

@@ -178,10 +178,6 @@ class ItemReport {
     reporterEmail: map['reporterEmail'] as String?,
   );
 
-  factory ItemReport.fromSupabase(Map<String, dynamic> map) {
-    return ItemReport.fromMap(map);
-  }
-
   ItemReport copyWith({
     int? id,
     String? title,
@@ -214,23 +210,6 @@ class ItemReport {
     reporterName: reporterName,
     reporterEmail: reporterEmail,
   );
-
-  Map<String, dynamic> toSupabase() => {
-    'userId': userId,
-    'title': title,
-    'description': description,
-    'category': category,
-    'status': status.dbValue,
-    'lifecycle': lifecycle.dbValue,
-    'itemDate': itemDate.toIso8601String(),
-    'location': location,
-    'colour': colour,
-    'building': building,
-    'imagePath': imagePath,
-    'isResolved': lifecycle.isResolved,
-    'createdAt': createdAt.toIso8601String(),
-    'updatedAt': updatedAt.toIso8601String(),
-  };
 
   /// Whether this report matches the feed's live search [keyword] and
   /// selected [category] filter. An empty keyword or null category matches.

@@ -77,7 +77,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               content: Text('Registration failed — please try again'),
             ),
           );
-      } 
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }

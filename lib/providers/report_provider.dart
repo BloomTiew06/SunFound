@@ -7,8 +7,6 @@ import '../services/image_storage_service.dart';
 import '../services/report_image_service.dart';
 import '../services/report_supabase_service.dart';
 
-
-
 /// Application-wide report list state.
 ///
 /// All screens (feed, My Reports, profile statistics) consume this single
@@ -19,7 +17,6 @@ class ReportProvider extends ChangeNotifier {
     : _service = service ?? ReportSupabaseService(),
       _images = images ?? ImageStorageService();
 
-  //final ReportService _service;
   final ReportSupabaseService _service;
   final ImageStorageService _images;
 
@@ -44,7 +41,6 @@ class ReportProvider extends ChangeNotifier {
       .where(
         (r) =>
             r.status == status &&
-            //r.lifecycle == ReportLifecycle.active &&
             (_showResolved || r.lifecycle == ReportLifecycle.active) &&
             r.matches(_keyword, _category),
       )

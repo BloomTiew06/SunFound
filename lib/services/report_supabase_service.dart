@@ -39,7 +39,7 @@ class ReportSupabaseService {
   Future<ItemReport> insert(ItemReport report) async {
     final data = await supabase
         .from('reports')
-        .insert(report.toSupabase())
+        .insert(report.toMap())
         .select()
         .single();
 
@@ -49,7 +49,7 @@ class ReportSupabaseService {
   Future<void> update(ItemReport report) async {
     await supabase
         .from('reports')
-        .update(report.toSupabase())
+        .update(report.toMap())
         .eq('id', report.id!);
   }
 

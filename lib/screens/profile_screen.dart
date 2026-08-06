@@ -6,8 +6,6 @@ import '../providers/auth_provider.dart';
 import '../providers/report_provider.dart';
 import '../theme/app_colors.dart';
 
-
-
 /// Account details and activity summary (FR-16) with logout (FR-04),
 /// matching the Figma profile frame: centred avatar with a verified
 /// badge, name and handle, information rows with chevrons, and a
